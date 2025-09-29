@@ -1,0 +1,36 @@
+@base_url=http://localhost:3000
+
+### Get all users with pagination
+GET {{base_url}}/users?limit=5&offset=0
+Accept: application/json
+###
+
+### Create a new user
+POST  {{base_url}}/users
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "John Doe",
+  "email": "doe@doe.it",
+  "age": 30
+}
+
+### Get a user by ID
+GET {{base_url}}/users/4
+Accept: application/json
+
+### Update a user by ID
+PUT {{base_url}}/users/4
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Jane Doe",
+  "email": "ciccio@ciccio.it"
+}
+
+### Delete a user by ID
+DELETE {{base_url}}/users/4
+Accept: application/json    
+
