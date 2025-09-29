@@ -1,11 +1,11 @@
-import { db } from "../db/database";
+import Database from "better-sqlite3";
 import { CreateUserBody, UpdateUserBody, User, UserQuery } from "../types/users";
 
 // 🛠️ Repository per le operazioni CRUD
 export class UserRepository {
   
-    // CREATE - Crea un nuovo utente
-  static create(userData: CreateUserBody): User {
+  // CREATE - Crea un nuovo utente
+  static create(db: Database.Database, userData: CreateUserBody): User {
     const stmt = db.prepare(`
       INSERT INTO users (name, email, age) 
       VALUES (?, ?, ?)
@@ -13,11 +13,11 @@ export class UserRepository {
     
     const result = stmt.run(userData.name, userData.email, userData.age);
     
-    return this.findById(result.lastInsertRowid as number)!;
+    return this.findById(db, result.lastInsertRowid as number)!;
   }
 
   // READ - Ottieni tutti gli utenti con paginazione e ricerca
-  static findAll(query: UserQuery = {}): { users: User[], total: number } {
+  static findAll(db: Database.Database, query: UserQuery = {}): { users: User[], total: number } {
     const { limit = 10, offset = 0, search } = query;
     
     let whereClause = '';
@@ -53,7 +53,7 @@ export class UserRepository {
   }
 
   // READ - Ottieni un utente per ID
-  static findById(id: number): User | null {
+  static findById(db: Database.Database, id: number): User | null {
     const stmt = db.prepare(`
       SELECT 
         id,
@@ -70,8 +70,8 @@ export class UserRepository {
   }
 
   // UPDATE - Aggiorna un utente esistente
-  static update(id: number, userData: UpdateUserBody): User | null {
-    const existingUser = this.findById(id);
+  static update(db: Database.Database, id: number, userData: UpdateUserBody): User | null {
+    const existingUser = this.findById(db, id);
     if (!existingUser) return null;
 
     const updates: string[] = [];
@@ -96,11 +96,11 @@ export class UserRepository {
     
     stmt.run(...values);
     
-    return this.findById(id);
+    return this.findById(db, id);
   }
 
   // DELETE - Elimina un utente
-  static delete(id: number): boolean {
+  static delete(db: Database.Database, id: number): boolean {
     const stmt = db.prepare('DELETE FROM users WHERE id = ?');
     const result = stmt.run(id);
     
@@ -108,7 +108,7 @@ export class UserRepository {
   }
 
   // Verifica se un email esiste già (per validazione)
-  static emailExists(email: string, excludeId?: number): boolean {
+  static emailExists(db: Database.Database, email: string, excludeId?: number): boolean {
     let query = 'SELECT COUNT(*) as count FROM users WHERE email = ?';
     const params: any[] = [email];
     

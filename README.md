@@ -1,6 +1,6 @@
 # My Fastify Test
 
-A RESTful API built with **Fastify** and **TypeScript** featuring CRUD operations for user management with SQLite database.
+A RESTful API built with **Fastify** and **TypeScript** featuring CRUD operations for user management with SQLite database and input/output validation.
 
 
 ## 📦 Usage
@@ -32,6 +32,8 @@ A RESTful API built with **Fastify** and **TypeScript** featuring CRUD operation
 - `offset` - Number of users to skip (default: 0)
 - `search` - Search by name or email
 
+## Notes
+- [Tutorila Fastify + typescript](https://krython.com/tutorial/typescript/fastify-with-typescript-high-performance-server/)
 
 ## 📄 License
 

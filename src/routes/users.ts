@@ -20,7 +20,7 @@ export async function userRoutes(fastify: FastifyInstance) {
     handler: async (request, reply) => {
       try {
         const { limit = 10, offset = 0, search } = request.query;
-        const { users, total } = UserRepository.findAll({ limit, offset, search: search ?? '' });
+        const { users, total } = UserRepository.findAll(fastify.db, { limit, offset, search: search ?? '' });
         
         const totalPages = Math.ceil(total / limit);
         const currentPage = Math.floor(offset / limit) + 1;
@@ -57,7 +57,7 @@ export async function userRoutes(fastify: FastifyInstance) {
     handler: async (request, reply) => {
       try {
         const id = parseInt(request.params.id);
-        const user = UserRepository.findById(id);
+        const user = UserRepository.findById(fastify.db, id);
         
         if (!user) {
           reply.status(404);
@@ -92,7 +92,7 @@ export async function userRoutes(fastify: FastifyInstance) {
         const { name, email, age } = request.body;
         
         // Verifica se l'email esiste già
-        if (UserRepository.emailExists(email)) {
+        if (UserRepository.emailExists(fastify.db, email)) {
           reply.status(400);
           return {
             error: 'Email già esistente',
@@ -100,7 +100,7 @@ export async function userRoutes(fastify: FastifyInstance) {
           };
         }
         
-        const newUser = UserRepository.create({ name, email, age });
+        const newUser = UserRepository.create(fastify.db, { name, email, age });
         
         reply.status(201);
         return {
@@ -131,7 +131,7 @@ export async function userRoutes(fastify: FastifyInstance) {
         const updates = request.body;
         
         // Verifica se l'utente esiste
-        const existingUser = UserRepository.findById(id);
+        const existingUser = UserRepository.findById(fastify.db, id);
         if (!existingUser) {
           reply.status(404);
           return { 
@@ -141,7 +141,7 @@ export async function userRoutes(fastify: FastifyInstance) {
         }
         
         // Se si sta aggiornando l'email, verifica che non sia già in uso
-        if (updates.email && UserRepository.emailExists(updates.email, id)) {
+        if (updates.email && UserRepository.emailExists(fastify.db, updates.email, id)) {
           reply.status(400);
           return {
             error: 'Email già esistente',
@@ -149,7 +149,7 @@ export async function userRoutes(fastify: FastifyInstance) {
           };
         }
         
-        const updatedUser = UserRepository.update(id, updates);
+        const updatedUser = UserRepository.update(fastify.db, id, updates);
         
         return {
           success: true,
@@ -177,7 +177,7 @@ export async function userRoutes(fastify: FastifyInstance) {
         const id = parseInt(request.params.id);
         
         // Verifica se l'utente esiste prima di eliminarlo
-        const existingUser = UserRepository.findById(id);
+        const existingUser = UserRepository.findById(fastify.db, id);
         if (!existingUser) {
           reply.status(404);
           return { 
@@ -186,7 +186,7 @@ export async function userRoutes(fastify: FastifyInstance) {
           };
         }
         
-        const deleted = UserRepository.delete(id);
+        const deleted = UserRepository.delete(fastify.db, id);
         
         if (!deleted) {
           reply.status(500);
@@ -214,7 +214,7 @@ export async function userRoutes(fastify: FastifyInstance) {
   // 📊 GET /users/stats - Statistiche utenti
   fastify.get('/users/stats', async (request, reply) => {
     try {
-      const { users, total } = UserRepository.findAll();
+      const { users, total } = UserRepository.findAll(fastify.db);
       
       // Calcola statistiche età
       const ages = users.map(u => u.age);

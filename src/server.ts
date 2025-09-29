@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import { initializeDatabase, db } from './db/database';
+import databasePlugin from './plugins/database';
 import { userRoutes } from './routes/users';
 
 // 🚀 Crea l'istanza del server Fastify
@@ -21,6 +21,13 @@ const server = Fastify({
 server.register(require('@fastify/cors'), {
   origin: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE']
+});
+
+// 🗄️ Registra il plugin del database
+server.register(databasePlugin, {
+  dbPath: './src/database.sqlite',
+  foreignKeys: true,
+  verbose: false
 });
 
 // 📝 Rotta di welcome
@@ -93,9 +100,6 @@ server.setErrorHandler((error, request, reply) => {
 // 🚀 Avvio del server
 const start = async (): Promise<void> => {
   try {
-    // Inizializza il database
-    initializeDatabase();
-    
     // Avvia il server
     const address = await server.listen({
       port: parseInt(process.env.PORT || '3000'),
@@ -127,7 +131,6 @@ process.on('SIGINT', async () => {
   console.log('\n🛑 Arresto del server in corso...');
   
   try {
-    db.close();
     await server.close();
     console.log('✅ Server arrestato correttamente!');
     process.exit(0);
